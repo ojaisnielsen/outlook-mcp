@@ -21,7 +21,8 @@ const DEFAULT_GRAPH_SCOPES = [
   'Calendars.ReadWrite',
   'Contacts.Read',
   'Files.Read',
-  'Files.ReadWrite'
+  'Files.ReadWrite',
+  'Tasks.ReadWrite'
 ];
 
 function getGraphScopes(envValue = process.env.MS_SCOPES) {
