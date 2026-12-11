@@ -8,6 +8,7 @@ A comprehensive MCP (Model Context Protocol) server that connects Claude with Mi
 
 - **Outlook** - Email, calendar, folders, and rules
 - **OneDrive** - Files, folders, search, and sharing
+- **To Do** - Lists, tasks, and checklist items
 - **Power Automate** - Flows, environments, and run history
 
 ## Directory Structure
@@ -43,6 +44,10 @@ A comprehensive MCP (Model Context Protocol) server that connects Claude with Mi
 │   ├── index.js             # Rules exports
 │   ├── list.js              # List rules
 │   └── create.js            # Create rule
+├── todo/                    # Microsoft To Do
+│   ├── index.js             # Tool definitions
+│   ├── handlers.js          # Lists, tasks, checklist items
+│   └── format.js            # Date/output helpers
 ├── onedrive/                # OneDrive functionality
 │   ├── index.js             # OneDrive exports
 │   ├── list.js              # List files/folders
@@ -72,6 +77,7 @@ A comprehensive MCP (Model Context Protocol) server that connects Claude with Mi
 - **Email Management**: List, search, read, send, and organize emails
 - **Calendar Management**: List, create, accept, decline, and delete calendar events
 - **OneDrive Integration**: List, search, upload, download, and share files
+- **Microsoft To Do**: List and create lists; list, read, add, update, complete, and delete tasks; checklist items
 - **Power Automate**: List environments/flows, trigger flows, view run history
 - **Modular Structure**: Clean separation of concerns for maintainability
 - **Test Mode**: Simulated responses for testing without real API calls
@@ -115,6 +121,19 @@ A comprehensive MCP (Model Context Protocol) server that connects Claude with Mi
 | `onedrive-share` | Create sharing link |
 | `onedrive-create-folder` | Create folder |
 | `onedrive-delete` | Delete file or folder |
+
+### Microsoft To Do
+Lists are given by name or ID; without one, the default "Tasks" list is used.
+
+| Tool | Description |
+|------|-------------|
+| `todo-list-lists` | List To Do lists |
+| `todo-create-list` | Create a list |
+| `todo-list-tasks` | List open / completed / all tasks in a list |
+| `todo-get-task` | Show a task with notes, checklist and linked resources |
+| `todo-create-task` | Add a task (due date, reminder, importance, notes, checklist) |
+| `todo-update-task` | Edit, complete/reopen, add or tick checklist items (`none` clears a field) |
+| `todo-delete-task` | Delete a task |
 
 ### Power Automate
 | Tool | Description |
@@ -172,6 +191,7 @@ npm install
    - `Calendars.Read`, `Calendars.ReadWrite`
    - `Contacts.Read`
    - `Files.Read`, `Files.ReadWrite`
+   - `Tasks.ReadWrite` (Microsoft To Do)
 4. Click "Add permissions"
 
 The server requests exactly this list at login **and on every token refresh**

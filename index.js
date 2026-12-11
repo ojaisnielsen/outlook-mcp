@@ -3,7 +3,7 @@
  * M365 Assistant MCP Server - Main entry point
  *
  * A Model Context Protocol server that provides access to
- * Microsoft 365 services (Outlook, OneDrive, Power Automate)
+ * Microsoft 365 services (Outlook, OneDrive, To Do, Power Automate)
  * through the Microsoft Graph API and Flow API.
  */
 const path = require('path');
@@ -23,6 +23,7 @@ const { folderTools } = require('./folder');
 const { rulesTools } = require('./rules');
 const { onedriveTools } = require('./onedrive');
 const { powerAutomateTools } = require('./power-automate');
+const { todoTools } = require('./todo');
 
 // Log startup information
 console.error(`STARTING ${config.SERVER_NAME.toUpperCase()} MCP SERVER`);
@@ -36,6 +37,7 @@ const TOOLS = [
   ...folderTools,
   ...rulesTools,
   ...onedriveTools,
+  ...todoTools,
   ...powerAutomateTools
 ];
 
