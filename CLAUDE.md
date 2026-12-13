@@ -17,6 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is a modular MCP (Model Context Protocol) server that provides Claude with access to Microsoft 365 services:
 - **Outlook** - Email, calendar, folders, rules
 - **OneDrive** - Files, folders, sharing
+- **To Do** - Lists, tasks, checklist items
 - **Power Automate** - Flows, environments, runs
 
 ### Core Structure
@@ -32,6 +33,7 @@ Each module exports tools and handlers:
 - `folder/` - Folder operations (list, create, move)
 - `rules/` - Email rules management
 - `onedrive/` - OneDrive operations (list, search, download, upload, share, folder ops)
+- `todo/` - Microsoft To Do (list/create lists; list, get, create, update, complete, delete tasks; checklist items)
 - `power-automate/` - Flow operations (list environments, list/run/toggle flows, run history)
 - `utils/` - Shared utilities including Graph API client and OData helpers
 
@@ -48,7 +50,7 @@ Each module exports tools and handlers:
 1. Azure app registration required with permissions:
    - `Mail.Read`, `Mail.ReadWrite`, `Mail.Send`
    - `Calendars.Read`, `Calendars.ReadWrite`
-   - `Contacts.Read`, `Files.Read`, `Files.ReadWrite`
+   - `Contacts.Read`, `Files.Read`, `Files.ReadWrite`, `Tasks.ReadWrite`
    - `User.Read`, `offline_access`
    - The same list is requested at login and on refresh (`DEFAULT_GRAPH_SCOPES` in `config.js`, override with `MS_SCOPES`); keep them in one place
 2. Start auth server: `npm run auth-server`
