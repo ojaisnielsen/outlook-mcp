@@ -37,3 +37,6 @@ Thumbs.db
 # Logs
 logs
 *.log
+
+# Runtime data (Docker volume: OAuth tokens)
+data/

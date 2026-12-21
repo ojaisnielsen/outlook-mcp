@@ -1,0 +1,24 @@
+services:
+  outlook-mcp:
+    build:
+      context: .
+      args:
+        PUID: ${PUID:-1026}
+        PGID: ${PGID:-100}
+    image: outlook-mcp:local
+    container_name: outlook-mcp
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+    # No published ports: reachable only as http://outlook-mcp:3000/mcp on the mcp network
+    networks:
+      - mcp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  mcp:
+    external: true

@@ -277,6 +277,73 @@ Power Automate requires a separate token with the Flow API scope. Configure addi
 - Only manual trigger flows can be run via API
 - Requires environment ID for most operations
 
+## Docker on a Synology NAS (HTTP transport)
+
+Runs the server as a container that is reachable over HTTP only on a private
+Docker network (`mcp`), e.g. by a Claude Code container on the same NAS. No
+port is published on the NAS.
+
+The checkout in `/volume1/docker/outlook-mcp` holds everything for this
+service: code, `.env` and runtime data (`data/`, mounted as `/data`, which is
+`HOME` in the container and holds `.outlook-mcp-tokens.json`). `.env` and
+`data/` are excluded from the image by `.dockerignore`.
+
+### HTTP transport
+
+Set `MCP_TRANSPORT=http` (the image does this; stdio stays the default otherwise):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `MCP_HTTP_HOST` | `127.0.0.1` (`0.0.0.0` in the image) | Bind address |
+| `MCP_HTTP_PORT` | `3000` | Port |
+| `MCP_HTTP_TOKEN` | unset | When set, `/mcp` requires `Authorization: Bearer <token>` (401 otherwise) |
+
+Endpoints: `POST /mcp` (Streamable HTTP, stateless), `GET /healthz` (200).
+`GET`/`DELETE /mcp` return 405.
+
+### Deploy
+
+On the NAS, in `/volume1/docker/outlook-mcp`:
+
+1. Configure: `cp .env.example .env`, then set `MS_CLIENT_ID`, `MS_CLIENT_SECRET`,
+   `MS_TENANT_ID`, `MCP_HTTP_TOKEN` (`openssl rand -hex 32`) and `PUID`/`PGID`
+   (`id -u` / `id -g` of your NAS user).
+2. Create the data folder **as your NAS user, not with sudo**, so it is owned by
+   `PUID:PGID`, which the container runs as:
+   ```bash
+   mkdir data
+   ```
+3. Create the shared network (once; shared with the `claude-rc` container):
+   ```bash
+   sudo docker network create mcp
+   ```
+4. Authenticate once. Start the auth server, published on the NAS loopback only:
+   ```bash
+   sudo docker compose run --rm -p 127.0.0.1:3333:3333 -e AUTH_SERVER_HOST=0.0.0.0 outlook-mcp node outlook-auth-server.js
+   ```
+   From your laptop, tunnel to it and sign in at <http://localhost:3333>
+   (the redirect URI stays `http://localhost:3333/auth/callback`):
+   ```bash
+   ssh -L 3333:127.0.0.1:3333 <nas>
+   ```
+   Tokens end up in `data/.outlook-mcp-tokens.json` and are refreshed
+   automatically. Stop the auth server with Ctrl+C.
+5. Start the server:
+   ```bash
+   sudo docker compose up -d --build
+   ```
+
+### Client
+
+From the Claude Code container (joined to the `mcp` network):
+
+```bash
+claude mcp add --scope user --transport http outlook http://outlook-mcp:3000/mcp --header "Authorization: Bearer <MCP_HTTP_TOKEN>"
+```
+
+Local file paths given to tools (e.g. `add-attachment`) are resolved inside the
+outlook-mcp container, where only `/data` is mounted.
+
 ## Troubleshooting
 
 ### Common Issues
