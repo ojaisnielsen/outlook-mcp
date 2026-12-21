@@ -1,0 +1,16 @@
+# Secrets and runtime data: never bake these into the image
+.env
+.env.*
+!.env.example
+data/
+*.pem
+*.key
+*.token.json
+.outlook-mcp-tokens.json
+
+node_modules
+test
+.git
+.github
+.claude
+*.log

@@ -11,6 +11,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run inspect` - Use MCP Inspector to test the server interactively
 - `npm test` - Run Jest tests
 - `npx kill-port 3333` - Kill process using port 3333 if auth server won't start
+- `MCP_TRANSPORT=http npm start` - Serve over Streamable HTTP instead of stdio (see Docker below)
+- `docker compose up -d --build` - Run in Docker (HTTP transport, `mcp` network, data in `./data`)
 
 ## Architecture Overview
 
@@ -21,7 +23,7 @@ This is a modular MCP (Model Context Protocol) server that provides Claude with 
 - **Power Automate** - Flows, environments, runs
 
 ### Core Structure
-- `index.js` - Main entry point that combines all module tools and handles MCP protocol
+- `index.js` - Main entry point that combines all module tools and handles MCP protocol; `createServer()` is shared by the stdio and HTTP transports (HTTP is stateless: fresh Server + transport per POST /mcp)
 - `config.js` - Centralized configuration (API endpoints, scopes, field selections)
 - `outlook-auth-server.js` - Standalone OAuth server for authentication flow
 
@@ -73,6 +75,8 @@ Each module exports tools and handlers:
 
 - `OUTLOOK_MCP_DEBUG=true` - log full Graph URLs (search terms included) to stderr
 - `OUTLOOK_MCP_ATTACHMENT_DIRS` - optional `:`-separated folders `add-attachment` may read local files from (hidden files/folders always refused)
+- `MCP_TRANSPORT` - `stdio` (default) or `http`; HTTP uses `MCP_HTTP_HOST` (default 127.0.0.1), `MCP_HTTP_PORT` (default 3000) and optional `MCP_HTTP_TOKEN` (bearer token required on /mcp)
+- Docker: `Dockerfile` + `compose.yaml`; `HOME=/data` so tokens live in the mounted `data/`. `.dockerignore` must keep excluding `.env` and `data/`
 - Never write to stdout from code loaded by `index.js` (use `console.error`): stdout carries the MCP protocol
 
 ### Config Constants
