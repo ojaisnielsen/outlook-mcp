@@ -321,13 +321,27 @@ On the NAS, in `/volume1/docker/outlook-mcp`:
    ```bash
    sudo docker compose run --rm -p 127.0.0.1:3333:3333 -e AUTH_SERVER_HOST=0.0.0.0 outlook-mcp node outlook-auth-server.js
    ```
-   From your laptop, tunnel to it and sign in at <http://localhost:3333>
-   (the redirect URI stays `http://localhost:3333/auth/callback`):
+   From your laptop, tunnel to it and sign in at <http://localhost:3333/auth>
+   (`/auth`, not `/`; the redirect URI stays `http://localhost:3333/auth/callback`):
    ```bash
    ssh -L 3333:127.0.0.1:3333 <nas>
    ```
    Tokens end up in `data/.outlook-mcp-tokens.json` and are refreshed
    automatically. Stop the auth server with Ctrl+C.
+
+   With Container Manager instead of the CLI: open a terminal in the running
+   container, run `AUTH_SERVER_HOST=0.0.0.0 node outlook-auth-server.js`, tunnel to
+   the container's address on the `mcp` network (`ssh -L 3333:<container-ip>:3333 <nas>`),
+   sign in at `/auth`, then restart the container so it loads the new tokens.
+
+   NAS gotchas:
+   - `channel 3: open failed: administratively prohibited`: DSM's sshd disallows
+     forwarding. Append `Match User <you>` / `    AllowTcpForwarding local` to
+     `/etc/ssh/sshd_config` and restart sshd (DSM updates may reset it).
+   - `EACCES` on `/data/.outlook-mcp-tokens.json` although the owner looks right:
+     the share's ACL gives write access through the administrators group, which the
+     container doesn't have. Add an explicit Read & Write entry for your user on
+     `data/` (File Station → Properties → Permission).
 5. Start the server:
    ```bash
    sudo docker compose up -d --build

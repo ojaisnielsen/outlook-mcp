@@ -90,6 +90,19 @@ Each module exports tools and handlers:
 2. **Wrong secret**: Use Azure secret VALUE, not ID (AADSTS7000215 error)
 3. **Auth server not running**: Start `npm run auth-server` before authenticating
 4. **Port conflicts**: Use `npx kill-port 3333` if port is in use
+5. **Sign-in page says "Don't navigate here directly"**: open `/auth`, not `/`, on the auth server
+6. **OneDrive item has no download URL**: personal OneDrive drops `@microsoft.graph.downloadUrl` when it's listed in `$select`; fetch the item without `$select` to get it
+7. **New scope not in effect** (e.g. after adding `Tasks.ReadWrite`): the stored token keeps its old scopes until you sign in again
+
+## This fork and where it runs
+
+- This is github.com/ojaisnielsen/outlook-mcp, a fork of ryaker/outlook-mcp. Push to the fork, never upstream (in a clone where `origin` is upstream, the fork's remote is `fork`). Work on a feature branch and open a PR on the fork; `main` is what gets deployed.
+- Keep the extra tools (To Do, drafts, attachments, flags, list/search filters): they're used beyond email triage. Don't remove features.
+- Personal Microsoft account: `MS_TENANT_ID=consumers`. The Azure client secret was created 2026-11-21 with a ~24-month lifetime; renew it in Azure and in `.env` before it expires.
+- Production: a container on the owner's Synology NAS (`/volume1/docker/outlook-mcp`), HTTP transport on the private Docker network `mcp`, bearer token required, no published ports. Clients:
+  - Claude Code in the `claude-rc` container: `http://outlook-mcp:3000/mcp`, tools `mcp__outlook__*`.
+  - Claude Desktop in the `claude-desktop` container, through `mcp-stdio-bridge` (server key `outlook`), so cloud scheduled tasks see `mcp__remote-devices__outlook__*`. The email-triage skill depends on these names.
+- Re-login on the NAS: see "Docker on a Synology NAS" in README.md (auth server in the container, SSH tunnel, sign in at `/auth`, restart the container).
 
 ## Test Mode
 
