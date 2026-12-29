@@ -77,6 +77,7 @@ Each module exports tools and handlers:
 - `OUTLOOK_MCP_ATTACHMENT_DIRS` - optional `:`-separated folders `add-attachment` may read local files from (hidden files/folders always refused)
 - `MCP_TRANSPORT` - `stdio` (default) or `http`; HTTP uses `MCP_HTTP_HOST` (default 127.0.0.1), `MCP_HTTP_PORT` (default 3000) and optional `MCP_HTTP_TOKEN` (bearer token required on /mcp)
 - Docker: `Dockerfile` + `compose.yaml`; `HOME=/data` so tokens live in the mounted `data/`. `.dockerignore` must keep excluding `.env` and `data/`
+- Docker: `add-attachment` only reads local files from `/outbox`, a host folder shared with the client container and mounted read-only here
 - Never write to stdout from code loaded by `index.js` (use `console.error`): stdout carries the MCP protocol
 
 ### Config Constants

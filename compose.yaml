@@ -9,8 +9,13 @@ services:
     container_name: outlook-mcp
     restart: unless-stopped
     env_file: .env
+    environment:
+      # Local files may only be attached from the outbox
+      OUTLOOK_MCP_ATTACHMENT_DIRS: /outbox
     volumes:
       - ${DATA_DIR:-./data}:/data
+      # Files to send, put there by the client container (create the folder first)
+      - ${OUTBOX_DIR:-/volume1/docker/mcp-outbox}:/outbox:ro
     # No published ports: reachable only as http://outlook-mcp:3000/mcp on the mcp network
     networks:
       - mcp

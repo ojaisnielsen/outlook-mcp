@@ -313,6 +313,13 @@ On the NAS, in `/volume1/docker/outlook-mcp`:
    ```bash
    mkdir data
    ```
+   Create the outbox the same way (once; shared with the client container):
+   ```bash
+   mkdir -m 700 /volume1/docker/mcp-outbox
+   ```
+   It is mounted read-only as `/outbox`, the only folder `add-attachment` can read
+   local files from. The client mounts it read/write at the same path, puts a copy
+   there, attaches it and deletes the copy.
 3. Create the shared network (once; shared with the `claude-rc` container):
    ```bash
    sudo docker network create mcp
