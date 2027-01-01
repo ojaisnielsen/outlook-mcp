@@ -354,6 +354,9 @@ On the NAS, in `/volume1/docker/outlook-mcp`:
    sudo docker compose up -d --build
    ```
 
+Memory is capped at `MEM_LIMIT` (192 MB) without swap. If the container restarts on large
+attachments, raise it in `.env` and run `sudo docker compose up -d`.
+
 ### Client
 
 From the Claude Code container (joined to the `mcp` network):
